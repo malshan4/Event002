@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import React from "react";
 
 export default function EditListingPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+  const id = params.id;
   const listing = rentalListings.find(l => l.id === id);
 
   if (!listing) {
