@@ -46,11 +46,11 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Bookings" aria-disabled>
-                <a href="#">
+              <SidebarMenuButton asChild tooltip="Bookings">
+                <Link href="/admin/bookings">
                   <Package />
                   <span>Bookings</span>
-                </a>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

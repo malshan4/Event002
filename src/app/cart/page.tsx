@@ -5,10 +5,11 @@ import { useCart } from "@/context/cart-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { X, ArrowRight } from "lucide-react";
+import { X, ArrowRight, User, Phone, Home, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function CartPage() {
   const { items, removeItem, getCartTotal, clearCart } = useCart();
@@ -41,25 +42,42 @@ export default function CartPage() {
               <CardContent>
                 <ul className="space-y-4">
                   {items.map((item) => (
-                    <li key={item.id} className="flex justify-between items-start">
-                      <div>
-                        <h3 className="font-semibold">{item.name}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          {item.type === 'rental' ? 'Rental Booking' : `Add-on (x${item.quantity})`}
-                        </p>
-                        {item.type === 'rental' && item.startDate && item.endDate && (
-                           <p className="text-sm text-muted-foreground">
-                             {format(item.startDate, "LLL dd, y")} - {format(item.endDate, "LLL dd, y")}
-                           </p>
-                        )}
+                    <li key={item.id}>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h3 className="font-semibold">{item.name}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            {item.type === 'rental' ? 'Rental Booking' : `Add-on (x${item.quantity})`}
+                          </p>
+                          {item.type === 'rental' && item.startDate && item.endDate && (
+                             <p className="text-sm text-muted-foreground">
+                               {format(item.startDate, "LLL dd, y")} - {format(item.endDate, "LLL dd, y")}
+                             </p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <span className="font-semibold">${(item.price).toFixed(2)}</span>
+                          <Button variant="ghost" size="icon" onClick={() => removeItem(item.id)}>
+                            <X className="h-4 w-4" />
+                            <span className="sr-only">Remove item</span>
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-4">
-                        <span className="font-semibold">${(item.price).toFixed(2)}</span>
-                        <Button variant="ghost" size="icon" onClick={() => removeItem(item.id)}>
-                          <X className="h-4 w-4" />
-                          <span className="sr-only">Remove item</span>
-                        </Button>
-                      </div>
+                      {item.type === 'rental' && item.guestDetails && (
+                        <Accordion type="single" collapsible className="w-full mt-2">
+                          <AccordionItem value="item-1">
+                            <AccordionTrigger>View Guest Details</AccordionTrigger>
+                            <AccordionContent>
+                               <div className="space-y-2 text-sm text-muted-foreground">
+                                <p className="flex items-center gap-2"><User className="h-4 w-4"/> {item.guestDetails.name}</p>
+                                <p className="flex items-center gap-2"><Phone className="h-4 w-4"/> {item.guestDetails.contactNumber}</p>
+                                <p className="flex items-center gap-2"><Home className="h-4 w-4"/> {item.guestDetails.address}</p>
+                                {item.guestDetails.notes && <p className="flex items-start gap-2"><MessageSquare className="h-4 w-4 mt-0.5"/> {item.guestDetails.notes}</p>}
+                               </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                        </Accordion>
+                      )}
                     </li>
                   ))}
                 </ul>

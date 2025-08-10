@@ -10,6 +10,13 @@ export interface RentalListing {
   features: string[];
 }
 
+export interface GuestDetails {
+    name: string;
+    contactNumber: string;
+    address: string;
+    notes?: string;
+}
+
 export interface CartItem {
   id: string;
   name: string;
@@ -19,4 +26,5 @@ export interface CartItem {
   rentalId?: string;
   startDate?: Date;
   endDate?: Date;
+  guestDetails?: GuestDetails;
 }

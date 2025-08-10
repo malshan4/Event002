@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { rentalListings } from "@/lib/data";
@@ -13,10 +12,14 @@ import { SuggestedItems } from "@/components/suggested-items";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/context/cart-context";
 import { toast } from "@/hooks/use-toast";
-import type { CartItem } from "@/lib/types";
+import type { CartItem, GuestDetails } from "@/lib/types";
 import React from "react";
 import type { DateRange } from "react-day-picker";
 import { differenceInDays } from "date-fns";
+import { BookingForm, bookingSchema } from "@/components/booking-form";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import type { z } from "zod";
+
 
 export default function ListingDetailPage() {
   const params = useParams();
@@ -24,6 +27,8 @@ export default function ListingDetailPage() {
   const { addItem } = useCart();
   const listing = rentalListings.find(l => l.id === id);
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>(undefined);
+  const [isBookingFormOpen, setIsBookingFormOpen] = React.useState(false);
+
 
   if (!listing) {
     notFound();
@@ -33,7 +38,7 @@ export default function ListingDetailPage() {
   const totalPrice = numberOfNights * listing.pricePerNight;
 
 
-  const handleAddToCart = () => {
+  const handleBookingSubmit = (values: z.infer<typeof bookingSchema>) => {
     if (!dateRange || !dateRange.from || !dateRange.to || !totalPrice) {
       toast({
         title: "Invalid selection",
@@ -49,13 +54,15 @@ export default function ListingDetailPage() {
         price: totalPrice,
         type: 'rental',
         startDate: dateRange.from,
-        endDate: dateRange.to
+        endDate: dateRange.to,
+        guestDetails: values,
     };
     addItem(item);
     toast({
         title: "Added to cart",
         description: `${listing.name} has been added to your cart.`,
     });
+    setIsBookingFormOpen(false);
   };
 
   return (
@@ -122,9 +129,19 @@ export default function ListingDetailPage() {
                         />
                     </div>
                     
-                    <Button size="lg" className="w-full mt-6" onClick={handleAddToCart} disabled={!dateRange || !dateRange.from || !dateRange.to}>
-                        <ShoppingCart className="mr-2 h-5 w-5"/> Book Now
-                    </Button>
+                    <Dialog open={isBookingFormOpen} onOpenChange={setIsBookingFormOpen}>
+                      <DialogTrigger asChild>
+                        <Button size="lg" className="w-full mt-6" disabled={!dateRange || !dateRange.from || !dateRange.to}>
+                            <ShoppingCart className="mr-2 h-5 w-5"/> Book Now
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Confirm Your Booking</DialogTitle>
+                        </DialogHeader>
+                        <BookingForm listing={listing} dateRange={dateRange} onSubmit={handleBookingSubmit} />
+                      </DialogContent>
+                    </Dialog>
                 </CardContent>
             </Card>
 
