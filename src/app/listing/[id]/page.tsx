@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { rentalListings } from "@/lib/data";
@@ -13,10 +14,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/context/cart-context";
 import { toast } from "@/hooks/use-toast";
 import type { CartItem } from "@/lib/types";
+import React from "react";
 
 export default function ListingDetailPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const { addItem } = useCart();
-  const listing = rentalListings.find(l => l.id === params.id);
+  const listing = rentalListings.find(l => l.id === id);
 
   if (!listing) {
     notFound();
