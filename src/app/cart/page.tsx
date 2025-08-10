@@ -1,0 +1,94 @@
+"use client";
+
+import { useCart } from "@/context/cart-context";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { X, ArrowRight } from "lucide-radix";
+import Link from "next/link";
+import { toast } from "@/hooks/use-toast";
+
+export default function CartPage() {
+  const { items, removeItem, getCartTotal, clearCart } = useCart();
+
+  const handleCheckout = () => {
+    toast({
+        title: "Checkout Successful!",
+        description: "Your booking has been confirmed. Thank you!",
+    });
+    clearCart();
+  }
+
+  return (
+    <div className="container py-12">
+      <h1 className="text-4xl font-bold text-center mb-8 font-headline">Your Shopping Cart</h1>
+      {items.length === 0 ? (
+        <div className="text-center">
+          <p className="text-lg text-muted-foreground">Your cart is currently empty.</p>
+          <Button asChild className="mt-4">
+            <Link href="/">Start Browsing</Link>
+          </Button>
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="md:col-span-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Your Items</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-4">
+                  {items.map((item) => (
+                    <li key={item.id} className="flex justify-between items-start">
+                      <div>
+                        <h3 className="font-semibold">{item.name}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {item.type === 'rental' ? 'Rental Booking' : 'Add-on'}
+                        </p>
+                        <p className="text-sm font-medium text-primary">${item.price.toFixed(2)}</p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className="font-semibold">${(item.price * item.quantity).toFixed(2)}</span>
+                        <Button variant="ghost" size="icon" onClick={() => removeItem(item.id)}>
+                          <X className="h-4 w-4" />
+                          <span className="sr-only">Remove item</span>
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="md:col-span-1">
+            <Card>
+              <CardHeader>
+                <CardTitle>Order Summary</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span>${getCartTotal().toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Taxes & Fees</span>
+                  <span>${(getCartTotal() * 0.1).toFixed(2)}</span>
+                </div>
+                <Separator />
+                <div className="flex justify-between font-bold text-lg">
+                  <span>Total</span>
+                  <span>${(getCartTotal() * 1.1).toFixed(2)}</span>
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90" size="lg" onClick={handleCheckout}>
+                  Complete Checkout <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </CardFooter>
+            </Card>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
