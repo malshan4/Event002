@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -119,10 +120,12 @@ export function Header() {
                           <li key={item.id} className="flex items-center justify-between">
                             <div>
                               <p className="font-medium">{item.name}</p>
-                              <p className="text-sm text-muted-foreground">${item.price} x {item.quantity}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {item.type === 'add-on' ? `$${item.price} x ${item.quantity}`: 'Booking'}
+                              </p>
                             </div>
                             <div className="flex items-center gap-2">
-                               <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
+                               <p className="font-semibold">${(item.price).toFixed(2)}</p>
                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => removeItem(item.id)}>
                                 <X className="h-4 w-4"/>
                                </Button>

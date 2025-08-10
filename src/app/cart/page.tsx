@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCart } from "@/context/cart-context";
@@ -7,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { X, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
+import { format } from "date-fns";
 
 export default function CartPage() {
   const { items, removeItem, getCartTotal, clearCart } = useCart();
@@ -43,12 +45,16 @@ export default function CartPage() {
                       <div>
                         <h3 className="font-semibold">{item.name}</h3>
                         <p className="text-sm text-muted-foreground">
-                          {item.type === 'rental' ? 'Rental Booking' : 'Add-on'}
+                          {item.type === 'rental' ? 'Rental Booking' : `Add-on (x${item.quantity})`}
                         </p>
-                        <p className="text-sm font-medium text-primary">${item.price.toFixed(2)}</p>
+                        {item.type === 'rental' && item.startDate && item.endDate && (
+                           <p className="text-sm text-muted-foreground">
+                             {format(item.startDate, "LLL dd, y")} - {format(item.endDate, "LLL dd, y")}
+                           </p>
+                        )}
                       </div>
                       <div className="flex items-center gap-4">
-                        <span className="font-semibold">${(item.price * item.quantity).toFixed(2)}</span>
+                        <span className="font-semibold">${(item.price).toFixed(2)}</span>
                         <Button variant="ghost" size="icon" onClick={() => removeItem(item.id)}>
                           <X className="h-4 w-4" />
                           <span className="sr-only">Remove item</span>

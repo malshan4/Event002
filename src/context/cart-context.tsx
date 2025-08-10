@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { CartItem } from "@/lib/types";
@@ -26,7 +27,9 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
   switch (action.type) {
     case 'ADD_ITEM': {
       const existingItem = state.items.find(item => item.id === action.payload.id);
-      if (existingItem) {
+      // For rentals, we don't increment quantity, we treat each booking as unique.
+      // For add-ons, we can increment quantity.
+      if (existingItem && action.payload.type === 'add-on') {
         return {
           ...state,
           items: state.items.map(item =>
@@ -70,7 +73,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const getCartTotal = () => {
-    return state.items.reduce((total, item) => total + item.price * item.quantity, 0);
+    return state.items.reduce((total, item) => total + item.price, 0);
   };
 
   const getItemCount = () => {

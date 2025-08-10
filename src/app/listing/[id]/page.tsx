@@ -15,23 +15,41 @@ import { useCart } from "@/context/cart-context";
 import { toast } from "@/hooks/use-toast";
 import type { CartItem } from "@/lib/types";
 import React from "react";
+import type { DateRange } from "react-day-picker";
+import { differenceInDays } from "date-fns";
 
 export default function ListingDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const { addItem } = useCart();
   const listing = rentalListings.find(l => l.id === id);
+  const [dateRange, setDateRange] = React.useState<DateRange | undefined>(undefined);
 
   if (!listing) {
     notFound();
   }
+  
+  const numberOfNights = dateRange?.from && dateRange?.to ? differenceInDays(dateRange.to, dateRange.from) : 0;
+  const totalPrice = numberOfNights * listing.pricePerNight;
+
 
   const handleAddToCart = () => {
+    if (!dateRange || !dateRange.from || !dateRange.to || !totalPrice) {
+      toast({
+        title: "Invalid selection",
+        description: "Please select a valid date range.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     const item: Omit<CartItem, 'quantity'> = {
-        id: listing.id,
+        id: `${listing.id}-${dateRange.from.toISOString()}`,
         name: listing.name,
-        price: listing.pricePerNight,
+        price: totalPrice,
         type: 'rental',
+        startDate: dateRange.from,
+        endDate: dateRange.to
     };
     addItem(item);
     toast({
@@ -80,19 +98,31 @@ export default function ListingDetailPage() {
             <Card>
                 <CardContent className="p-6">
                     <div className="flex justify-between items-baseline mb-4">
-                        <span className="text-3xl font-bold text-primary">${listing.pricePerNight}</span>
-                        <span className="text-muted-foreground">/ night</span>
+                        <div>
+                            <span className="text-3xl font-bold text-primary">${listing.pricePerNight}</span>
+                            <span className="text-muted-foreground">/ night</span>
+                        </div>
+                         {numberOfNights > 0 && (
+                            <div className="text-right">
+                                <p className="font-bold text-xl">${totalPrice}</p>
+                                <p className="text-xs text-muted-foreground">for {numberOfNights} {numberOfNights > 1 ? 'nights' : 'night'}</p>
+                            </div>
+                        )}
                     </div>
 
                     <div>
                         <h3 className="text-lg font-semibold mb-2">Select your dates</h3>
                         <Calendar
                             mode="range"
+                            selected={dateRange}
+                            onSelect={setDateRange}
                             className="rounded-md border w-full"
+                            disabled={{ before: new Date() }}
+                            numberOfMonths={1}
                         />
                     </div>
                     
-                    <Button size="lg" className="w-full mt-6" onClick={handleAddToCart}>
+                    <Button size="lg" className="w-full mt-6" onClick={handleAddToCart} disabled={!dateRange || !dateRange.from || !dateRange.to}>
                         <ShoppingCart className="mr-2 h-5 w-5"/> Book Now
                     </Button>
                 </CardContent>
