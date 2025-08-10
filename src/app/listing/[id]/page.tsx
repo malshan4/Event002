@@ -17,7 +17,7 @@ import type { CartItem } from "@/lib/types";
 import React from "react";
 
 export default function ListingDetailPage({ params }: { params: { id: string } }) {
-  const id = params.id;
+  const { id } = params;
   const { addItem } = useCart();
   const listing = rentalListings.find(l => l.id === id);
 
