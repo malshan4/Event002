@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle } from "lucide-radix";
+import { PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { ListingsTable } from "@/components/admin/listings-table";
 

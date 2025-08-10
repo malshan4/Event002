@@ -4,7 +4,7 @@ import { useCart } from "@/context/cart-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { X, ArrowRight } from "lucide-radix";
+import { X, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 

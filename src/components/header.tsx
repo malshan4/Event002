@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
+import { useState } from "react";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -21,6 +23,7 @@ const navLinks = [
 export function Header() {
   const { getItemCount, items, getCartTotal, removeItem } = useCart();
   const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -45,6 +48,40 @@ export function Header() {
             ))}
           </nav>
         </div>
+        
+        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden">
+                    <Menu className="h-5 w-5" />
+                    <span className="sr-only">Open Menu</span>
+                </Button>
+            </SheetTrigger>
+            <SheetContent side="left">
+                <SheetHeader>
+                   <Link href="/" className="flex items-center space-x-2">
+                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                     <span className="font-bold">RentalSpot</span>
+                   </Link>
+                </SheetHeader>
+                <nav className="mt-8 flex flex-col space-y-4">
+                    {navLinks.map((link) => (
+                    <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                            "flex items-center gap-2 rounded-md p-2 text-base font-medium",
+                            pathname === link.href ? "bg-accent text-accent-foreground" : "hover:bg-accent/80"
+                        )}
+                    >
+                        <link.icon className="h-5 w-5" />
+                        {link.label}
+                    </Link>
+                    ))}
+                </nav>
+            </SheetContent>
+        </Sheet>
+
 
         <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
           <div className="w-full flex-1 md:w-auto md:flex-none">

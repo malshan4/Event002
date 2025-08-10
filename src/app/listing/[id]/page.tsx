@@ -1,20 +1,40 @@
+
+'use client';
+
 import { rentalListings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ShoppingCart } from "lucide-react";
 import { SuggestedItems } from "@/components/suggested-items";
 import { Card, CardContent } from "@/components/ui/card";
+import { useCart } from "@/context/cart-context";
+import { toast } from "@/hooks/use-toast";
+import type { CartItem } from "@/lib/types";
 
 export default function ListingDetailPage({ params }: { params: { id: string } }) {
+  const { addItem } = useCart();
   const listing = rentalListings.find(l => l.id === params.id);
 
   if (!listing) {
     notFound();
   }
+
+  const handleAddToCart = () => {
+    const item: Omit<CartItem, 'quantity'> = {
+        id: listing.id,
+        name: listing.name,
+        price: listing.pricePerNight,
+        type: 'rental',
+    };
+    addItem(item);
+    toast({
+        title: "Added to cart",
+        description: `${listing.name} has been added to your cart.`,
+    });
+  };
 
   return (
     <div className="container py-8">
@@ -68,7 +88,7 @@ export default function ListingDetailPage({ params }: { params: { id: string } }
                         />
                     </div>
                     
-                    <Button size="lg" className="w-full mt-6">
+                    <Button size="lg" className="w-full mt-6" onClick={handleAddToCart}>
                         <ShoppingCart className="mr-2 h-5 w-5"/> Book Now
                     </Button>
                 </CardContent>

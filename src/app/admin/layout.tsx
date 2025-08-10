@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Home, List, PlusCircle, Settings, Package } from "lucide-radix";
+import { Home, List, PlusCircle, Settings, Package } from "lucide-react";
 import {
   SidebarProvider,
   Sidebar,
