@@ -3,11 +3,12 @@
 
 import { ListingForm } from "@/components/admin/listing-form";
 import { rentalListings } from "@/lib/data";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import React from "react";
 
-export default function EditListingPage({ params }: { params: { id: string } }) {
-  const id = params.id;
+export default function EditListingPage() {
+  const params = useParams();
+  const id = params.id as string;
   const listing = rentalListings.find(l => l.id === id);
 
   if (!listing) {

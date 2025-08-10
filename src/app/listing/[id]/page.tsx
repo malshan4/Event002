@@ -3,7 +3,7 @@
 'use client';
 
 import { rentalListings } from "@/lib/data";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Calendar } from "@/components/ui/calendar";
@@ -16,8 +16,9 @@ import { toast } from "@/hooks/use-toast";
 import type { CartItem } from "@/lib/types";
 import React from "react";
 
-export default function ListingDetailPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function ListingDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
   const { addItem } = useCart();
   const listing = rentalListings.find(l => l.id === id);
 
